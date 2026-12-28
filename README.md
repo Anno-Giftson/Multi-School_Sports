@@ -9,8 +9,8 @@ Implementation notes, decisions, and gotchas live in [`AGENTS.md`](./AGENTS.md).
 
 ## Status
 
-Phase 1 (foundation, schema, RLS) is complete. Phase 2 (auth, tenant resolution, public shell) is
-next.
+Phase 1 (foundation, schema, RLS) is complete and deployed to Supabase project
+`oadqhhdlztypyvrziyqe` (`us-west-2`). Phase 2 (auth, tenant resolution, public shell) is next.
 
 ## Stack
 
@@ -38,6 +38,13 @@ Without Docker (as in this sandbox):
 
 ```sh
 npm run db:verify            # throwaway native Postgres: migrations, seed, pgTAP
+```
+
+To push migrations to the hosted project without the CLI:
+
+```sh
+SUPABASE_ACCESS_TOKEN=sbp_... SUPABASE_PROJECT_REF=oadqhhdlztypyvrziyqe \
+  node scripts/remote-apply.mjs --seed
 ```
 
 ## Verification

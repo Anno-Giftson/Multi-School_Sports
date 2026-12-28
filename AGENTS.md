@@ -37,6 +37,16 @@ npm run db:test        # Supabase CLI pgTAP run (needs Docker)
 npm run verify         # lint + typecheck + unit + db + build
 ```
 
+Hosted project:
+
+- Supabase project `Multi-School_Sports`, ref `oadqhhdlztypyvrziyqe`, region `us-west-2`,
+  URL `https://oadqhhdlztypyvrziyqe.supabase.co`. Keys live in `.env.local` (gitignored).
+- Migrations were applied through the Management API because the CLI could not reach the database
+  from this sandbox: `SUPABASE_ACCESS_TOKEN=... SUPABASE_PROJECT_REF=... node scripts/remote-apply.mjs`
+  (`--seed` also loads the demo data, `--seed-only` skips migrations). The script records applied
+  versions in `supabase_migrations.schema_migrations`, so a later `supabase db push` will not
+  re-apply them.
+
 Local sandbox notes:
 
 - Docker is unavailable in this workspace, so `supabase db reset` / `supabase test db` cannot run
@@ -112,6 +122,10 @@ Traps that already bit us:
   as an array literal.
 - **pgTAP plan counts** must match the number of assertions exactly, or the file fails with
   "Bad plan" even when every assertion passed.
+- **GoTrue needs `instance_id` and empty token columns on seeded users.** `supabase/seed.sql` sets
+  `instance_id = '00000000-0000-0000-0000-000000000000'` and `confirmation_token`/`recovery_token`/
+  `email_change`/`email_change_token_new` to `''`. Without `instance_id`, hosted login returns
+  `400 Invalid login credentials` even though the bcrypt hash is correct.
 - The district setting-lock trigger compares `is distinct from` per locked key and lets only
   `is_platform_owner()` / `is_district_admin(district_id)` bypass it. Adding a lockable field means
   updating the `setting_locks.key` check constraint and the trigger together.

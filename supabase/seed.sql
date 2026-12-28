@@ -11,16 +11,19 @@ on conflict (id) do nothing;
 -- ---------------------------------------------------------------------------
 
 insert into auth.users (
-  id, aud, role, email, encrypted_password, email_confirmed_at,
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  confirmation_token, recovery_token, email_change, email_change_token_new,
   raw_app_meta_data, raw_user_meta_data, created_at, updated_at
 )
 select
+  '00000000-0000-0000-0000-000000000000',
   seed.id,
   'authenticated',
   'authenticated',
   seed.email,
   extensions.crypt('Passw0rd!demo', extensions.gen_salt('bf')),
   now(),
+  '', '', '', '',
   '{"provider":"email","providers":["email"]}'::jsonb,
   jsonb_build_object('full_name', seed.full_name),
   now(),
