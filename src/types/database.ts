@@ -22,7 +22,7 @@ export type DistrictStatus = "active" | "suspended" | "archived";
 export type MembershipStatus = "invited" | "active" | "disabled";
 export type PublicPageStatus = "draft" | "published" | "hidden";
 
-export interface PlatformSettingsRow {
+export type PlatformSettingsRow = {
   id: boolean;
   platform_name: string;
   support_email: string;
@@ -33,7 +33,7 @@ export interface PlatformSettingsRow {
   updated_at: string;
 }
 
-export interface PlatformMembershipsRow {
+export type PlatformMembershipsRow = {
   id: string;
   user_id: string;
   role: PlatformRole;
@@ -42,7 +42,7 @@ export interface PlatformMembershipsRow {
   updated_at: string;
 }
 
-export interface DistrictsRow {
+export type DistrictsRow = {
   id: string;
   slug: string;
   name: string;
@@ -52,7 +52,7 @@ export interface DistrictsRow {
   updated_at: string;
 }
 
-export interface DistrictMembershipsRow {
+export type DistrictMembershipsRow = {
   id: string;
   district_id: string;
   user_id: string;
@@ -62,7 +62,7 @@ export interface DistrictMembershipsRow {
   updated_at: string;
 }
 
-export interface SchoolsRow {
+export type SchoolsRow = {
   id: string;
   district_id: string;
   slug: string;
@@ -74,7 +74,7 @@ export interface SchoolsRow {
   updated_at: string;
 }
 
-export interface ProfilesRow {
+export type ProfilesRow = {
   id: string;
   full_name: string | null;
   email: string | null;
@@ -84,7 +84,7 @@ export interface ProfilesRow {
   updated_at: string;
 }
 
-export interface SchoolMembershipsRow {
+export type SchoolMembershipsRow = {
   id: string;
   district_id: string;
   school_id: string;
@@ -94,7 +94,7 @@ export interface SchoolMembershipsRow {
   updated_at: string;
 }
 
-export interface SchoolMemberRolesRow {
+export type SchoolMemberRolesRow = {
   id: string;
   district_id: string;
   school_id: string;
@@ -103,7 +103,7 @@ export interface SchoolMemberRolesRow {
   created_at: string;
 }
 
-export interface AuditEventsRow {
+export type AuditEventsRow = {
   id: string;
   actor_user_id: string | null;
   actor_role: string | null;
@@ -120,7 +120,7 @@ export interface AuditEventsRow {
   created_at: string;
 }
 
-export interface DistrictPublicSettingsRow {
+export type DistrictPublicSettingsRow = {
   district_id: string;
   site_name: string | null;
   logo_url: string | null;
@@ -137,7 +137,7 @@ export interface DistrictPublicSettingsRow {
   updated_at: string;
 }
 
-export interface SchoolPublicSettingsRow {
+export type SchoolPublicSettingsRow = {
   school_id: string;
   district_id: string;
   display_name: string | null;
@@ -166,7 +166,7 @@ export type SettingLockKey =
   | "social"
   | "sections";
 
-export interface SettingLocksRow {
+export type SettingLocksRow = {
   id: string;
   district_id: string;
   key: SettingLockKey;
@@ -176,7 +176,7 @@ export interface SettingLocksRow {
   updated_at: string;
 }
 
-export interface PlansRow {
+export type PlansRow = {
   id: string;
   code: string;
   name: string;
@@ -191,7 +191,7 @@ export interface PlansRow {
   updated_at: string;
 }
 
-export interface SchoolSubscriptionsRow {
+export type SchoolSubscriptionsRow = {
   id: string;
   school_id: string;
   district_id: string;
@@ -208,7 +208,7 @@ export interface SchoolSubscriptionsRow {
   updated_at: string;
 }
 
-export interface EntitlementsRow {
+export type EntitlementsRow = {
   id: string;
   school_id: string;
   district_id: string;
@@ -220,7 +220,7 @@ export interface EntitlementsRow {
   updated_at: string;
 }
 
-export interface BillingEventsRow {
+export type BillingEventsRow = {
   id: string;
   school_id: string | null;
   provider: string;
@@ -231,7 +231,7 @@ export interface BillingEventsRow {
   created_at: string;
 }
 
-export interface Database {
+export type Database = {
   public: {
     Tables: {
       platform_settings: Table<PlatformSettingsRow, "created_at" | "updated_at">;
@@ -256,6 +256,7 @@ export interface Database {
     };
     Views: Record<string, never>;
     Functions: {
+      accept_pending_memberships: { Args: Record<string, never>; Returns: number };
       current_user_id: { Args: Record<string, never>; Returns: string };
       is_platform_owner: { Args: Record<string, never>; Returns: boolean };
       is_platform_support: { Args: Record<string, never>; Returns: boolean };

@@ -19,14 +19,11 @@ export default defineConfig({
     { name: "desktop-chromium", use: { ...devices["Desktop Chrome"], launchOptions } },
     { name: "mobile-chromium", use: { ...devices["Pixel 7"], launchOptions } },
   ],
+  // The server reads .env.local locally; CI exports the Supabase variables before this runs.
   webServer: {
     command: `npm run build && npx next start -p ${port}`,
     url: `http://127.0.0.1:${port}`,
     reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
-    env: {
-      NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321",
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "test-anon-key-placeholder-000000",
-    },
+    timeout: 300_000,
   },
 });

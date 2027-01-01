@@ -19,8 +19,9 @@ Christwood branding.
 
 - Phase 0: accepted. Stack and defaults locked (see the ADR).
 - Phase 1: complete. Schema, helpers, RLS, seed, pgTAP suite, app scaffold, CI.
-- Phase 2: not started (auth, tenant resolution, public shell).
-- Phases 3-8: see the plan.
+- Phase 2: complete. Supabase SSR auth, invite acceptance, tenant resolution, public shell, SEO.
+- Phase 3: next (school admin shell, scores, conflicts, standings).
+- Phases 4-8: see the plan.
 
 ## Commands
 
@@ -65,10 +66,13 @@ src/components/          Shared presentational components
 src/features/            Feature modules (auth, district, school, public, scores, standings, billing, notifications)
 src/lib/env.ts           Environment parsing (public vs service-role)
 src/lib/supabase/        client.ts (browser, anon key), server.ts (SSR cookies), admin.ts (service role, server-only)
-src/lib/tenant/          Slug rules and (Phase 2) tenant resolution
+src/lib/tenant/          Slug rules, branding helpers, and tenant loaders (load.ts)
 src/lib/permissions/     Role catalog and capability matrix (UI mirror of RLS)
 src/lib/billing/         Subscription state helpers (UI mirror of school_is_writable)
+src/lib/auth/            destination.ts (redirect matrix), navigation.ts (next-path guard), session.ts (viewer)
 src/lib/validation/      Zod schemas
+src/middleware.ts        Session refresh + guards for console and auth routes
+src/components/          public/ (header, footer, cards), app/ (console shell), ui/ (buttons)
 src/types/database.ts    Database types (hand-written for now; regenerate with the Supabase CLI)
 supabase/migrations/     Ordered SQL. Never edit an applied migration; add a new one.
 supabase/tests/          pgTAP suites, run by `supabase test db` or `npm run db:verify`
@@ -156,11 +160,31 @@ Recorded in `docs/adr/0001-phase-1-foundation.md`. Summary:
 - Run `npm run db:verify` after touching migrations; it must print `All tests successful`.
 - Unit tests cover pure logic (slug rules, capability matrix, writability). They mirror the DB but
   do not replace it.
-- E2E currently smoke-tests the shell. Phase 2 adds public-page, auth, and 404 coverage.
+- E2E covers the public shell, tenant 404s, SEO surface, and the login redirect matrix
+  (`tests/e2e/public.spec.ts`, `auth.spec.ts`). It needs a seeded database: locally `.env.local`
+  points at the hosted project, and CI starts the Supabase CLI before running it.
 - Run `npm run verify` before claiming a phase is done.
+
+## Gotchas
+
+- supabase-js only types table rows that are assignable to `Record<string, unknown>`, and
+  TypeScript interfaces are not. The row types in `src/types/database.ts` must stay type aliases
+  (`export type XRow = { ... }`), otherwise every query resolves to `never`.
+- `"use server"` files may only export async functions. Initial form state lives in the client
+  component, never in the actions module.
+- Next 16 resolves `params` and `searchParams` as promises; `await` them in pages and
+  `generateMetadata`.
+- `scripts/remote-apply.mjs` skips versions already recorded in `supabase_migrations.schema_migrations`.
+  Use `--mark-applied` to baseline a project whose migrations were applied before bookkeeping existed.
+- Reserved path segments: `district` and `schools` are static siblings of `[schoolSlug]`, so they
+  cannot be school slugs. `src/lib/tenant/slug.ts` must reject them before slugs become editable.
 
 ## Phase log
 
 - **Phase 1** — 3 migrations (schema, helpers, RLS), seed with one district and two schools,
   4 pgTAP suites (101 assertions), 3 unit suites (33 assertions), 6 Playwright checks, CI workflow,
   ADR. Public demo data: Riverside district, Northfield (published) and Southfield (draft).
+- **Phase 2** — `20261228090400_phase2_auth.sql` (`accept_pending_memberships`), viewer resolution,
+  login/logout/reset/invite flows, school picker, public district + school pages with canonical
+  metadata, JSON-LD, sitemap, robots, draft preview for admins, console shells. 5 pgTAP suites
+  (113 assertions), 6 unit suites (62 assertions), 50 Playwright checks across desktop and mobile.
