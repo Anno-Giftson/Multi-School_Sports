@@ -13,6 +13,7 @@ const token = process.env.SUPABASE_ACCESS_TOKEN;
 const ref = process.env.SUPABASE_PROJECT_REF;
 const withSeed = process.argv.includes("--seed") || process.argv.includes("--seed-only");
 const seedOnly = process.argv.includes("--seed-only");
+const markApplied = process.argv.includes("--mark-applied");
 
 if (!token || !ref) {
   console.error("Set SUPABASE_ACCESS_TOKEN and SUPABASE_PROJECT_REF.");
@@ -50,10 +51,22 @@ if (!seedOnly) {
     "migration bookkeeping",
   );
 
+  const appliedRaw = await runSql(
+    `select coalesce(json_agg(version), '[]'::json) as versions from supabase_migrations.schema_migrations;`,
+    "reading applied versions",
+  );
+  const applied = new Set(JSON.parse(appliedRaw)[0].versions);
+
   for (const file of files) {
     const [version, ...rest] = file.replace(/\.sql$/, "").split("_");
-    const sql = await readFile(join(migrationsDir, file), "utf8");
-    await runSql(sql, file);
+    if (applied.has(version)) {
+      console.log(`skipped ${file} (already applied)`);
+      continue;
+    }
+    if (!markApplied) {
+      const sql = await readFile(join(migrationsDir, file), "utf8");
+      await runSql(sql, file);
+    }
     await runSql(
       `insert into supabase_migrations.schema_migrations (version, name, statements)
        values ('${version}', '${rest.join("_")}', null)

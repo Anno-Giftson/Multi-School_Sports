@@ -45,6 +45,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: supabase db start
+      - run: supabase db reset
+      - name: Export Supabase connection details
+        run: |
+          supabase status -o json > /tmp/supabase-status.json
+          url=$(jq -r '.API_URL // .api_url // empty' /tmp/supabase-status.json)
+          key=$(jq -r '.ANON_KEY // .anon_key // empty' /tmp/supabase-status.json)
+          if [ -z "$url" ] || [ -z "$key" ]; then
+            echo "::error::Could not read the local Supabase URL or anon key"
+            cat /tmp/supabase-status.json
+            exit 1
+          fi
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=$url"
+            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$key"
+            echo "NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3100"
+          } >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with:
           node-version: 22

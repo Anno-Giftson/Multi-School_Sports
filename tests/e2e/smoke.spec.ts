@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
 
-test("foundation page renders", async ({ page }) => {
+test("home page renders", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("District Sports Platform");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Multi-school district athletics");
 });
 
-test("foundation page has no horizontal overflow", async ({ page }) => {
+test("home page has no horizontal overflow", async ({ page }) => {
   await page.goto("/");
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

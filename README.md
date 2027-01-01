@@ -9,8 +9,26 @@ Implementation notes, decisions, and gotchas live in [`AGENTS.md`](./AGENTS.md).
 
 ## Status
 
-Phase 1 (foundation, schema, RLS) is complete and deployed to Supabase project
-`oadqhhdlztypyvrziyqe` (`us-west-2`). Phase 2 (auth, tenant resolution, public shell) is next.
+Phase 1 (foundation, schema, RLS) and Phase 2 (auth, tenant resolution, public shell) are complete
+and deployed to Supabase project `oadqhhdlztypyvrziyqe` (`us-west-2`). Phase 3 (school admin shell,
+scores, conflicts, standings) is next.
+
+### Routes
+
+| Route | Who sees it |
+| --- | --- |
+| `/` | Everyone: published districts, sign-in link |
+| `/{district}` | Everyone, if the district page is published |
+| `/{district}/schools` | Everyone |
+| `/{district}/{school}` | Everyone, if the school page is published; otherwise a 404 |
+| `/{district}/{school}/admin` | Signed-in members of that school |
+| `/{district}/district` | Signed-in district staff |
+| `/platform` | Signed-in platform staff |
+| `/login`, `/reset`, `/select-school`, `/no-access` | Everyone (no indexing) |
+| `/invite/{token}` | Invited users |
+
+After sign-in: platform staff go to `/platform`, district staff to their district console, a user
+with one school to that school's admin, and a user with several schools to `/select-school`.
 
 ## Stack
 
